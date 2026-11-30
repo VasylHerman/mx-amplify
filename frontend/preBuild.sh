@@ -5,6 +5,12 @@ echo "Running pre-build commands..."
 
 NVM_NODE_VERSION="${NVM_NODE_VERSION:-v22}"
 
+# Node >= 23 Linux binaries link libatomic.so.1, not present on the Amplify build image
+if ! ldconfig -p | grep -q libatomic.so.1; then
+  SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
+  if command -v dnf >/dev/null; then $SUDO dnf install -y libatomic; else $SUDO yum install -y libatomic; fi
+fi
+
 nvm install "$NVM_NODE_VERSION"
 nvm use "$NVM_NODE_VERSION"
 
